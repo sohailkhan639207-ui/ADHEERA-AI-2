@@ -7,8 +7,8 @@ from backend.providers.registry import get_provider
 
 app = FastAPI(
     title="ADHEERA AI",
-    description="Research-first market intelligence API. No order execution.",
-    version="0.1.0",
+    description="Research-first market intelligence API. No order execution or synthetic market data.",
+    version="0.2.0",
 )
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -30,18 +30,39 @@ async def health():
         "provider": provider.name if provider else None,
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "execution_enabled": False,
+        "synthetic_market_data_enabled": False,
     }
 
 
 @app.get("/api/markets")
 async def markets():
-    """Describe supported research domains, not a claim of instrument coverage."""
+    """Research domains, not a claim of instrument or venue coverage."""
     return {
-        "domains": ["equities", "indices", "futures", "fx", "commodities", "digital_assets"],
+        "domains": [
+            "equities", "indices", "futures", "options", "fx",
+            "commodities", "digital_assets", "fixed_income",
+        ],
         "coverage_status": "provider_dependent",
         "live_data": "not_configured",
         "historical_data": "not_configured",
-        "note": "Actual symbols, venues, history depth and latency depend on the connected provider."
+        "requested_history_target": "16_years_1_minute_where_available",
+        "storage_targets": ["Parquet", "CSV"],
+        "note": "Actual symbols, venues, history depth, latency and entitlements depend on each connected provider.",
+    }
+
+
+@app.get("/api/research/modules")
+async def research_modules():
+    """List research modules and clearly state their data requirements."""
+    return {
+        "modules": [
+            {"id": "markowitz", "name": "Modern Portfolio Theory", "status": "analytics_available", "requires": "aligned real historical price observations"},
+            {"id": "volatility-clustering", "name": "Volatility Clustering", "status": "analytics_available", "requires": "real historical return observations"},
+            {"id": "implied-volatility-surface", "name": "Implied Volatility Surface", "status": "specification_only", "requires": "licensed observed option-chain data and quote timestamps"},
+            {"id": "monte-carlo", "name": "Monte Carlo Simulation", "status": "disabled_by_project_policy", "requires": "not enabled"},
+        ],
+        "execution_enabled": False,
+        "synthetic_market_data_enabled": False,
     }
 
 
@@ -53,7 +74,7 @@ async def quote(symbol: str):
             status_code=503,
             detail={
                 "code": "market_data_not_configured",
-                "message": "No real market-data provider is configured. No synthetic quote is returned."
+                "message": "No real market-data provider is configured. No synthetic quote is returned.",
             },
         )
     try:
@@ -77,7 +98,7 @@ async def history(
             status_code=503,
             detail={
                 "code": "market_data_not_configured",
-                "message": "No historical-data provider is configured. No synthetic bars are returned."
+                "message": "No historical-data provider is configured. No synthetic bars are returned.",
             },
         )
     try:
