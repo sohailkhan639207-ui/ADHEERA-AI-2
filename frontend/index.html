@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090b10">
+<title>ADHEERA AI — Market Intelligence</title>
+<style>
+:root{color-scheme:dark;--bg:#090b10;--panel:#11151d;--line:#252d3a;--gold:#d6b56d;--muted:#8993a4;--text:#edf0f5}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#242016 0,transparent 38%),var(--bg);color:var(--text);font:15px system-ui, sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;padding:22px 5vw;border-bottom:1px solid var(--line)}
+.brand{letter-spacing:.18em;font-weight:800;color:var(--gold)}.status{color:var(--muted);font-size:12px}
+main{max-width:1200px;margin:42px auto;padding:0 22px}.eyebrow{color:var(--gold);letter-spacing:.2em;font-size:11px}
+h1{font-size:clamp(30px,5vw,54px);margin:10px 0}p{color:var(--muted);line-height:1.6}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:30px}
+.card{background:linear-gradient(145deg,#171c26,#10141b);border:1px solid var(--line);border-radius:14px;padding:20px;min-height:140px}
+.card h2{font-size:14px;color:var(--gold);font-weight:600}.value{font-size:20px;font-weight:700;margin-top:20px}
+.notice{margin-top:24px;padding:18px;border:1px solid #66552e;border-radius:12px;background:#211c12;color:#e6d4a6}
+footer{margin-top:45px;color:var(--muted);font-size:12px}
+</style></head>
+<body>
+<header><div class="brand">ADHEERA AI</div><div class="status" id="connection">CONNECTING TO API…</div></header>
+<main>
+<div class="eyebrow">MARKET INTELLIGENCE • RESEARCH WORKSPACE</div>
+<h1>One command center.<br><span style="color:var(--gold)">Every market in view.</span></h1>
+<p>Live and historical market coverage will appear only after a verified data provider is connected. This workspace never invents prices or reports simulated data as real.</p>
+<div class="grid">
+<section class="card"><h2>LIVE MARKET DATA</h2><div class="value" id="live">Not configured</div><p>Provider-sourced quotes with timestamps and freshness checks.</p></section>
+<section class="card"><h2>HISTORICAL RESEARCH</h2><div class="value" id="history">Not configured</div><p>Coverage, intervals and gaps depend on provider entitlements.</p></section>
+<section class="card"><h2>RESEARCH DOMAINS</h2><div class="value">6 domains</div><p>Equities · Indices · Futures · FX · Commodities · Digital assets.</p></section>
+<section class="card"><h2>EXECUTION</h2><div class="value">Disabled</div><p>Research and analytics only. No broker order placement.</p></section>
+</div>
+<div class="notice" id="notice">Checking backend health…</div>
+<footer>ADHEERA AI • Bootstrap 0.1.0 • Market data must be sourced, timestamped and auditable.</footer>
+</main>
+<script>
+(async()=>{try{const r=await fetch('/api/health');const d=await r.json();document.getElementById('connection').textContent='API '+d.status.toUpperCase();const ready=d.market_data==='configured';document.getElementById('live').textContent=ready?'Provider connected':'Not configured';document.getElementById('history').textContent=ready?'Provider dependent':'Not configured';document.getElementById('notice').textContent=ready?'Provider detected. Verify venue coverage and data entitlements before research.':'Backend online. Connect an authorized real market-data provider to enable quotes and history. No placeholder data is displayed.';}catch(e){document.getElementById('connection').textContent='API OFFLINE';document.getElementById('notice').textContent='Backend unavailable. Start the FastAPI service to connect this dashboard.';}})();
+</script></body></html>
